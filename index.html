@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillFlow - Automation Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            font-family: 'Courier New', monospace;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+        }
+        .distinction-marker {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+        .badge-high {
+            background: #dc2626;
+            color: white;
+        }
+        .badge-medium {
+            background: #f59e0b;
+            color: white;
+        }
+        .badge-low {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <h1 class="text-4xl font-bold mb-2">🚀 SkillFlow</h1>
+            <p class="text-lg opacity-90">Automation Discovery • Code Generation • Skill Assessment</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <!-- Workflow Selection -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <!-- Discovery Card -->
+            <div class="card-hover bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="selectWorkflow('discovery')">
+                <div class="text-4xl mb-4">🔍</div>
+                <h2 class="text-2xl font-bold mb-2 text-gray-800">Discovery</h2>
+                <p class="text-gray-600">Find automation opportunities in your workflows</p>
+            </div>
+
+            <!-- Automation Card -->
+            <div class="card-hover bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="selectWorkflow('automation')">
+                <div class="text-4xl mb-4">⚙️</div>
+                <h2 class="text-2xl font-bold mb-2 text-gray-800">Automation</h2>
+                <p class="text-gray-600">Generate production-ready automation code</p>
+            </div>
+
+            <!-- Learning Card -->
+            <div class="card-hover bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="selectWorkflow('learning')">
+                <div class="text-4xl mb-4">📚</div>
+                <h2 class="text-2xl font-bold mb-2 text-gray-800">Learning</h2>
+                <p class="text-gray-600">Assess your skills and get recommendations</p>
+            </div>
+        </div>
+
+        <!-- Workflow Content -->
+        <div id="workflow-content" class="bg-white rounded-lg shadow-lg p-8">
+            <!-- Discovery Workflow -->
+            <div id="discovery-section" class="hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">🔍 Automation Discovery</h2>
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-2 text-gray-700">Describe your workflow:</label>
+                    <textarea id="discovery-input" class="w-full h-32 p-4 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="E.g., I spend 2 hours daily on data entry, 4 hours weekly on report generation..."></textarea>
+                </div>
+                <button onclick="runDiscovery()" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition">
+                    Analyze Workflow
+                </button>
+                <div id="discovery-results" class="mt-8"></div>
+            </div>
+
+            <!-- Automation Workflow -->
+            <div id="automation-section" class="hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">⚙️ Code Generation</h2>
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-2 text-gray-700">What do you want to automate?</label>
+                    <textarea id="automation-input" class="w-full h-32 p-4 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="E.g., Read CSV files and send emails to recipients..."></textarea>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-2 text-gray-700">Your skill level:</label>
+                    <select id="skill-level" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate" selected>Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <button onclick="runAutomation()" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition">
+                    Generate Code
+                </button>
+                <div id="automation-results" class="mt-8"></div>
+            </div>
+
+            <!-- Learning Workflow -->
+            <div id="learning-section" class="hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">📚 Skill Assessment</h2>
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-2 text-gray-700">Tell us about your automation experience:</label>
+                    <textarea id="learning-input" class="w-full h-32 p-4 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="E.g., I know Python basics, have written some scripts, but haven't used async or APIs much..."></textarea>
+                </div>
+                <button onclick="runLearning()" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition">
+                    Assess My Skills
+                </button>
+                <div id="learning-results" class="mt-8"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="pulse-animation text-4xl mb-4">⏳</div>
+            <p class="text-lg font-semibold text-gray-800">Processing your request...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        function selectWorkflow(workflow) {
+            // Hide all sections
+            document.getElementById('discovery-section').classList.add('hidden');
+            document.getElementById('automation-section').classList.add('hidden');
+            document.getElementById('learning-section').classList.add('hidden');
+
+            // Show selected section
+            document.getElementById(workflow + '-section').classList.remove('hidden');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading-spinner').classList.toggle('hidden', !show);
+        }
+
+        async function runDiscovery() {
+            const input = document.getElementById('discovery-input').value;
+            if (!input.trim()) {
+                alert('Please describe your workflow');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const response = await fetch(`${API_URL}/discover`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ workflow_description: input })
+                });
+
+                const data = await response.json();
+                displayDiscoveryResults(data);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function runAutomation() {
+            const input = document.getElementById('automation-input').value;
+            const skillLevel = document.getElementById('skill-level').value;
+            if (!input.trim()) {
+                alert('Please describe what you want to automate');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const response = await fetch(`${API_URL}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task_description: input, skill_level: skillLevel })
+                });
+
+                const data = await response.json();
+                displayAutomationResults(data);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function runLearning() {
+            const input = document.getElementById('learning-input').value;
+            if (!input.trim()) {
+                alert('Please describe your experience');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const response = await fetch(`${API_URL}/assess`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ experience_description: input })
+                });
+
+                const data = await response.json();
+                displayLearningResults(data);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayDiscoveryResults(data) {
+            const resultsDiv = document.getElementById('discovery-results');
+            if (!data.success) {
+                resultsDiv.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">${data.error}</div>`;
+                return;
+            }
+
+            const opportunities = data.data.opportunities || [];
+            let html = '<div class="space-y-4">';
+
+            opportunities.forEach((opp, idx) => {
+                const priority = opp.automation_score > 7 ? 'high' : opp.automation_score > 4 ? 'medium' : 'low';
+                const badgeClass = `badge-${priority}`;
+                html += `
+                    <div class="border-l-4 border-purple-500 bg-gray-50 p-4 rounded">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-gray-800">${idx + 1}. ${opp.name}</h3>
+                            <span class="px-3 py-1 rounded text-sm font-semibold ${badgeClass}">${priority.toUpperCase()}</span>
+                        </div>
+                        <p class="text-gray-600 mb-2">${opp.description}</p>
+                        <div class="grid grid-cols-3 gap-4 text-sm">
+                            <div><span class="font-semibold">Frequency:</span> ${opp.frequency}</div>
+                            <div><span class="font-semibold">Time:</span> ${opp.time_minutes} min</div>
+                            <div><span class="font-semibold">ROI:</span> ${opp.roi_ratio}:1</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayAutomationResults(data) {
+            const resultsDiv = document.getElementById('automation-results');
+            if (!data.success) {
+                resultsDiv.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">${data.error}</div>`;
+                return;
+            }
+
+            const code = data.data.generated_code || '';
+            const explanation = data.data.explanation || '';
+            const distinctions = data.data.distinctions || [];
+
+            let html = `
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800">Generated Code</h3>
+                        <div class="code-block">
+                            <pre>${escapeHtml(code)}</pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800">Explanation</h3>
+                        <p class="text-gray-700 leading-relaxed">${explanation}</p>
+                    </div>
+            `;
+
+            if (distinctions.length > 0) {
+                html += '<div><h3 class="text-2xl font-bold mb-4 text-gray-800">Key Distinctions</h3>';
+                distinctions.forEach(d => {
+                    html += `<div class="distinction-marker">${d}</div>`;
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayLearningResults(data) {
+            const resultsDiv = document.getElementById('learning-results');
+            if (!data.success) {
+                resultsDiv.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">${data.error}</div>`;
+                return;
+            }
+
+            const skillLevel = data.data.skill_level || 'intermediate';
+            const strengths = data.data.strengths || [];
+            const areas = data.data.areas_to_develop || [];
+            const recommendations = data.data.recommendations || [];
+
+            let html = `
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6 rounded-lg">
+                        <h3 class="text-2xl font-bold mb-2">Your Skill Level</h3>
+                        <p class="text-4xl font-bold">${skillLevel.toUpperCase()}</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4 text-green-600">✓ Strengths</h3>
+                        <ul class="space-y-2">
+            `;
+
+            strengths.forEach(s => {
+                html += `<li class="flex items-center text-gray-700"><span class="text-green-500 mr-3">✓</span>${s}</li>`;
+            });
+
+            html += `
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4 text-yellow-600">→ Areas to Develop</h3>
+                        <ul class="space-y-2">
+            `;
+
+            areas.forEach(a => {
+                html += `<li class="flex items-center text-gray-700"><span class="text-yellow-500 mr-3">→</span>${a}</li>`;
+            });
+
+            html += `
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4 text-purple-600">🎯 Recommended Focus</h3>
+                        <ul class="space-y-2">
+            `;
+
+            recommendations.forEach(r => {
+                html += `<li class="flex items-center text-gray-700"><span class="text-purple-500 mr-3">•</span>${r}</li>`;
+            });
+
+            html += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Show discovery by default
+        selectWorkflow('discovery');
+    </script>
+</body>
+</html>
+
