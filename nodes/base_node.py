@@ -6,6 +6,18 @@ from pocketflow_core.pocketflow import Node, NodeConfig, ExecutionContext, NodeT
 from typing import Dict, Any
 
 
+class ProcessNode(Node):
+    """Base class for processing nodes with a process method."""
+
+    async def execute(self, context: ExecutionContext, inputs: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute the node by calling process method."""
+        return self.process(inputs)
+
+    def process(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Override this method in subclasses."""
+        return data
+
+
 class InputNode(Node):
     """Node for accepting input data"""
     
@@ -47,22 +59,22 @@ class OutputNode(Node):
         return {output_key: value}
 
 
-class ProcessNode(Node):
+class BasicProcessNode(Node):
     """Node for processing data"""
-    
+
     def __init__(self, config: NodeConfig):
         super().__init__(config)
         if config.type != NodeType.PROCESS:
-            raise ValueError("ProcessNode must have type PROCESS")
-    
+            raise ValueError("BasicProcessNode must have type PROCESS")
+
     async def execute(self, context: ExecutionContext, inputs: Dict[str, Any]) -> Dict[str, Any]:
         """Execute process node"""
         operation = self.config.config.get('operation', 'identity')
         input_key = self.config.config.get('input_key', 'input')
         output_key = self.config.config.get('output_key', 'output')
-        
+
         value = inputs.get(input_key)
-        
+
         # Apply operation
         if operation == 'identity':
             result = value
@@ -74,7 +86,7 @@ class ProcessNode(Node):
             result = value * 2
         else:
             result = value
-        
+
         return {output_key: result}
 
 

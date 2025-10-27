@@ -5,7 +5,7 @@ Example workflow flows
 from pocketflow_core.pocketflow import (
     Workflow, NodeConfig, NodeType, PocketFlow
 )
-from nodes.base_node import InputNode, OutputNode, ProcessNode
+from nodes.base_node import InputNode, OutputNode, BasicProcessNode
 
 
 def create_simple_flow() -> Workflow:
@@ -34,7 +34,7 @@ def create_simple_flow() -> Workflow:
         inputs=["input"],
         outputs=["output"]
     )
-    process_node = ProcessNode(process_config)
+    process_node = BasicProcessNode(process_config)
     
     output_config = NodeConfig(
         id="output_1",
@@ -84,8 +84,8 @@ def create_multi_process_flow() -> Workflow:
         inputs=["input"],
         outputs=["output"]
     )
-    process1_node = ProcessNode(process1_config)
-    
+    process1_node = BasicProcessNode(process1_config)
+
     # Second process node
     process2_config = NodeConfig(
         id="process_2",
@@ -99,7 +99,7 @@ def create_multi_process_flow() -> Workflow:
         inputs=["input"],
         outputs=["output"]
     )
-    process2_node = ProcessNode(process2_config)
+    process2_node = BasicProcessNode(process2_config)
     
     # Output node
     output_config = NodeConfig(
